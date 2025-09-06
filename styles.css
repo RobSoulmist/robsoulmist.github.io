@@ -1,0 +1,137 @@
+/* Fondo general */
+body {
+    background-color: #000;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+/* Banner superior */
+header {
+    width: 100%;
+    height: 150px; /* ajusta según tu imagen */
+    background: url('images/pic1888604.webp') center/cover no-repeat;
+}
+
+/* Contenedor de selección de roles */
+#setup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Grid de roles */
+.roles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 columnas */
+  gap: 20px; /* espacio entre roles */
+  justify-items: center; /* centra cada celda horizontalmente */
+  margin: 20px auto;
+  max-width: 900px; /* limita el ancho total */
+}
+
+/* Cada rol como "checkbox con imagen" */
+.roles label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    border: 2px solid #444;
+    border-radius: 10px;
+    padding: 10px;
+    transition: all 0.3s;
+}
+
+.roles label img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 5px;
+}
+
+/* Checkbox oculto */
+.roles input[type="checkbox"] {
+    display: none;
+}
+
+/* Cuando está seleccionado */
+.roles input[type="checkbox"]:checked + img {
+    border: 3px solid #0f0;
+}
+
+/* Botón iniciar */
+button {
+    background-color: #0f0;
+    color: #000;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    padding: 10px 20px;
+    transition: all 0.3s;
+}
+
+button:hover {
+    background-color: #0c0;
+    padding: 30px;
+}
+
+/* Pantalla de juego */
+#game {
+    background-color: #000;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Contador grande */
+#timer {
+    font-size: 3em;
+    margin: 20px 0;
+}
+
+#timer, #pauseBtn, #resumeBtn, #stopBtn, #voteNowBtn, #discussionTitle {
+    display: none;
+}
+
+.button-container {
+    display: flex;
+    gap: 10px; /* espacio entre botones */
+    justify-content: center; /* centra los botones horizontalmente */
+    align-items: center; /* opcional, alinea verticalmente si tienen diferente altura */
+}
+
+#pauseBtn, #resumeBtn, #stopBtn, #voteNowBtn {
+    display: grid; /* o inline-block, pero con flex no hace falta */
+    padding: 30px;
+    margin: 10px;
+}
+
+/* Ocultos por defecto */
+/* #timer, #pauseBtn, #resumeBtn, #stopBtn, #voteNowBtn, #discussionTitle, #controls {
+  display: none;
+} */
+
+/* Contenedor de botones en grid 2x2 */
+#controls {
+  display: grid;                       /* activa Grid en el contenedor */
+  grid-template-columns: repeat(2, 1fr);/* 2 columnas iguales */
+  gap: 16px;                            /* separación entre botones */
+  max-width: 420px;                     /* opcional, limita ancho */
+  margin: 10px auto;                    /* opcional, centra */
+}
+
+/* Estilo común a los botones hijos del contenedor */
+#controls > button {
+  padding: 16px 24px;
+  width: 100%;                          /* llena la celda */
+}
+

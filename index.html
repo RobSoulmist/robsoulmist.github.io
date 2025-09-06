@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>One Night Ultimate Werewolf - ES</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Banner -->
+  <header id="logo"></header>
+
+  <!-- Pantalla selección de roles -->
+  <div id="setup">
+    <h1>Selecciona los roles</h1>
+    <div class="roles" id="roles-list">
+      <label>
+        <input type="checkbox" value="ALDEANO">
+        <img src="images/aldeano.png" alt="ALDEANO">
+        ALDEANO
+      </label>
+      <label>
+        <input type="checkbox" value="SUICIDA">
+        <img src="images/suicida.png" alt="SUICIDA">
+        SUICIDA
+      </label>
+      <label>
+        <input type="checkbox" value="CAZADOR">
+        <img src="images/cazador.png" alt="CAZADOR">
+        CAZADOR
+      </label>
+      <label>
+        <input type="checkbox" value="IMITADORA">
+        <img src="images/imitadora.jpg" alt="IMITADORA">
+        IMITADORA
+      </label>
+      <label>
+        <input type="checkbox" value="HOMBRES-LOBO">
+        <img src="images/hombres-lobo.jpg" alt="HOMBRES-LOBO">
+        HOMBRE-LOBO
+      </label>
+      <label>
+        <input type="checkbox" value="ESBIRRO">
+        <img src="images/esbirro.jpg" alt="ESBIRRO">
+        ESBIRRO
+      </label>
+      <label>
+        <input type="checkbox" value="MASONES">
+        <img src="images/masones.png" alt="MASONES">
+        MASÓN
+      </label>
+      <label>
+        <input type="checkbox" value="VIDENTE">
+        <img src="images/vidente.png" alt="VIDENTE">
+        VIDENTE
+      </label>
+      <label>
+        <input type="checkbox" value="LADRÓN">
+        <img src="images/ladron.png" alt="LADRÓN">
+        LADRÓN
+      </label>
+      <label>
+        <input type="checkbox" value="LIANTE">
+        <img src="images/liante.png" alt="LIANTE">
+        LIANTE
+      </label>
+      <label>
+        <input type="checkbox" value="BORRACHO">
+        <img src="images/borracho.png" alt="BORRACHO">
+        BORRACHO
+      </label>
+      <label>
+        <input type="checkbox" value="INSOMNE">
+        <img src="images/insomne.png" alt="INSOMNE">
+        INSOMNE
+      </label>
+    </div>
+    <button onclick="startGame()">Iniciar</button>
+  </div>
+
+  <!-- Pantalla narración / discusión -->
+  <div id="game" class="hidden">
+    <h2 id="narration">Narración en curso...</h2>
+    <h3 id="discussionTitle" class="hidden">Tiempo de discusión:</h3>
+    <div id="timer" class="hidden"></div>
+    
+    <div id="controls" class="hidden">
+    <button id="pauseBtn" class="hidden" onclick="pauseTimer()">Pausar</button>
+    <button id="resumeBtn" class="hidden" onclick="resumeTimer()">Reanudar</button>
+    <button id="stopBtn" class="hidden" onclick="stopTimer()">Detener</button>
+    <button id="voteNowBtn" class="hidden" onclick="voteNow()">Votar ya</button>
+  </div>
+
+  <script>
+    const allRoles = [
+      "ALDEANO","SUICIDA","CAZADOR",
+      "IMITADORA","HOMBRES-LOBO","ESBIRRO","MASONES",
+      "VIDENTE","LADRÓN","LIANTE","BORRACHO","INSOMNE"
+    ];
+
+    const nocturnalOrder = [
+      "IMITADORA","HOMBRES-LOBO","ESBIRRO","MASONES",
+      "VIDENTE","LADRÓN","LIANTE","BORRACHO","INSOMNE"
+    ];
+
+    let selectedRoles = [];
+    let timerInterval, timeLeft = 300, paused = false;
+
+    // Música de fondo
+    let nightMusic = new Audio("audios/night_music.mp3");
+    nightMusic.loop = true;
+    nightMusic.volume = 0.2; // ajustar volumen
+
+    let discussionMusic = new Audio("audios/discussion_music.mp3");
+    discussionMusic.loop = true;
+    discussionMusic.volume = 0.2;
+
+    function playAudio(file, callback) {
+      const audio = new Audio("audios/" + file);
+      audio.onended = () => {
+        if (callback) callback(); 
+      };
+      audio.play();
+    }
+
+    function startGame() {
+      document.getElementById('game').scrollIntoView({ behavior: 'smooth', block: 'start' }); // [MDN]
+      selectedRoles = Array.from(document.querySelectorAll("#roles-list input:checked"))
+                           .map(i => i.value);
+      if (selectedRoles.length === 0) { alert("Selecciona al menos un rol"); return; }
+
+      document.getElementById("setup").classList.add("hidden");
+      document.getElementById("game").classList.remove("hidden");
+
+      document.getElementById("narration").textContent = "Jugadores... cierren los ojos";
+      playAudio("cierren_ojos.mp3", startNarration);
+    }
+
+    function startNarration() {
+      nightMusic.play(); // Música de noche comienza
+
+      let rolesToNarrate = nocturnalOrder.filter(r => selectedRoles.includes(r));
+      if (selectedRoles.includes("IMITADORA")) rolesToNarrate.push("IMITADORA-FINAL");
+      let index = 0;
+
+      function nextRole() {
+        if (index < rolesToNarrate.length) {
+          let role = rolesToNarrate[index];
+          if (role === "IMITADORA-FINAL") {
+            document.getElementById("narration").textContent = "Actúa: IMITADORA (final)";
+            playAudio("imitadora_final.mp3", () => { index++; nextRole(); });
+          } else {
+            document.getElementById("narration").textContent = "Actúa: " + role;
+            let filename = role.toLowerCase()
+                               .replace(/ó/g,"o").replace(/í/g,"i")
+                               .replace(/á/g,"a").replace(/é/g,"e")
+                               .replace(/ú/g,"u");
+            playAudio(filename + ".mp3", () => { index++; nextRole(); });
+          }
+        } else {
+          // Termina la narración nocturna
+          document.getElementById("narration").textContent = "Muevan sus cartas";
+          playAudio("muevan_cartas.mp3", () => {
+            startDiscussion();
+          });
+        }
+      }
+
+      nextRole();
+    }
+
+    function startDiscussion() {
+      nightMusic.pause(); // detener música nocturna
+      discussionMusic.play(); // música discusión inicia
+
+      document.getElementById("narration").textContent = "Todos despiertan";
+      // Mostrar elementos del debate
+      document.getElementById("discussionTitle").style.display = "block";
+      document.getElementById("timer").style.display = "block";
+      document.getElementById("pauseBtn").style.display = "inline-block";
+      document.getElementById("resumeBtn").style.display = "inline-block";
+      document.getElementById("stopBtn").style.display = "inline-block";
+      document.getElementById("voteNowBtn").style.display = "inline-block";
+
+      timeLeft = 300; // 5 minutos
+      paused = false;
+      updateTimer();
+
+      timerInterval = setInterval(() => {
+        if (!paused) {
+          timeLeft--;
+          updateTimer();
+          if (timeLeft === 60) playAudio("un_minuto.mp3");
+          if (timeLeft === 30) playAudio("treinta_segundos.mp3");
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            endDiscussion();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimer() {
+      const min = Math.floor(timeLeft / 60);
+      const sec = timeLeft % 60;
+      document.getElementById("timer").textContent =
+        `${min}:${sec < 10 ? "0" : ""}${sec}`;
+    }
+
+    function pauseTimer() { paused = true; }
+    function resumeTimer() { paused = false; }
+    // function stopTimer() {
+    //   clearInterval(timerInterval);
+    //   discussionMusic.pause();
+    //   endGame();
+    // }
+    function stopTimer() {
+      // 1) Detener timers
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }  // limpia el intervalo [7]
+      paused = false;
+      timeLeft = 300;                         // vuelve a 5:00 [16]
+
+      // 2) Parar y resetear audio
+      discussionMusic.pause();                 // pausa música discusión [20]
+      discussionMusic.currentTime = 0;         // rebobina al inicio [14]
+      nightMusic.pause();                      // por si estuviera sonando [20]
+      nightMusic.currentTime = 0;              // rebobina al inicio [14]
+
+      // 3) Restaurar UI al estado inicial
+      document.getElementById("timer").textContent = "";      // limpia display del contador [18]
+      document.getElementById("narration").textContent = "";  // limpia mensaje [18]
+      document.getElementById('logo').scrollIntoView({ behavior: 'smooth', block: 'start' }); // [MDN]
+    }
+    function voteNow() {
+      clearInterval(timerInterval);
+      endDiscussion();
+    }
+
+    function endDiscussion() {
+      discussionMusic.pause();
+      document.getElementById("timer").textContent = "¡TIEMPO!";
+      playAudio("tiempo_voten.mp3", stopTimer);
+    }
+
+    function endGame() {
+      document.getElementById("game").classList.add("hidden");
+      document.getElementById("setup").classList.remove("hidden");
+      document.getElementById("narration").textContent = "";
+      document.getElementById("discussionTitle").classList.add("hidden");
+      document.getElementById("timer").classList.add("hidden");
+      document.getElementById("pauseBtn").classList.add("hidden");
+      document.getElementById("stopBtn").classList.add("hidden");
+      document.getElementById("resumeBtn").classList.add("hidden");
+      document.getElementById("voteNowBtn").classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
